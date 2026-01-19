@@ -1,317 +1,501 @@
 <!DOCTYPE html>
 <html>
-  <head>
+
+<head>
     <base target="_top">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>School MAP Scores Dashboard</title>
-    
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome (for icons) -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 
     <style>
-      body {
-        background-color: #f8f9fa;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      }
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-      /* Header Styling */
-      .dashboard-header {
-        background-color: #2c3e50;
-        color: white;
-        padding: 20px 0;
-        margin-bottom: 30px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      }
+        /* Header Styling */
+        .dashboard-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
 
-      /* Metric Card Styling */
-      .metric-card {
-        background: white;
-        border-radius: 10px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        margin-bottom: 20px;
-        transition: transform 0.2s;
-        height: 100%;
-      }
-      .metric-card:hover {
-        transform: translateY(-5px);
-      }
-      .metric-title {
-        background-color: #e9ecef;
-        color: #495057;
-        font-weight: bold;
-        padding: 10px;
-        border-radius: 10px 10px 0 0;
-        text-align: center;
-        border-bottom: 1px solid #dee2e6;
-      }
-      .metric-body {
-        padding: 20px;
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-      }
-      .score-block {
-        text-align: center;
-      }
-      .score-value {
-        font-size: 2rem;
-        font-weight: 800;
-        color: #2c3e50;
-      }
-      .score-label {
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        color: #6c757d;
-        font-weight: 600;
-      }
-      .divider {
-        height: 50px;
-        width: 1px;
-        background-color: #dee2e6;
-      }
+        /* Metric Card Styling */
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+            height: 100%;
+        }
 
-      /* Section Headers */
-      .section-title {
-        border-left: 5px solid #3498db;
-        padding-left: 15px;
-        margin: 40px 0 20px 0;
-        color: #2c3e50;
-        font-weight: 700;
-        text-transform: uppercase;
-      }
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
 
-      /* Chart Containers */
-      .chart-container {
-        position: relative;
-        margin: auto;
-        height: 300px;
-        background: white;
-        padding: 15px;
-        border-radius: 8px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        margin-bottom: 20px;
-      }
-      
-      /* Loading Overlay */
-      #loading-overlay {
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: rgba(255,255,255,0.9);
-        z-index: 9999;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-      }
+        .metric-title {
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 10px 10px 0 0;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .metric-body {
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .score-block {
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2c3e50;
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        .divider {
+            height: 50px;
+            width: 1px;
+            background-color: #dee2e6;
+        }
+
+        /* Section Headers */
+        .section-title {
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+            margin: 40px 0 20px 0;
+            color: #2c3e50;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 300px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        /* Loading Overlay */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .tabs-container {
+            width: 100%;
+            background: #2c3e50;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* hide radios */
+        .tabs-container input[type="radio"] {
+            display: none;
+        }
+
+        /* Tabs Header */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tabs label {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        #tab1:checked~.tabs label[for="tab1"],
+        #tab2:checked~.tabs label[for="tab2"] {
+            border-bottom: 3px solid #fff;
+            font-weight: bold;
+        }
+
+        /* Content */
+        .tab-content {
+            padding: 20px;
+            background: #fff;
+            color: #333;
+        }
+
+        .content {
+            display: none;
+        }
+
+        #tab1:checked~.tab-content .content-1 {
+            display: block;
+        }
+
+        #tab2:checked~.tab-content .content-2 {
+            display: block;
+        }
     </style>
-  </head>
-  <body>
+</head>
+
+<body>
 
     <!-- Loading Overlay -->
     <div id="loading-overlay">
-      <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
-      <div class="mt-3 fw-bold text-secondary">Loading Dashboard Data...</div>
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+        <div class="mt-3 fw-bold text-secondary">Loading Dashboard Data...</div>
     </div>
 
-    <!-- Header Section -->
-    <div class="container-fluid dashboard-header">
-      <div class="container">
-        <div class="row align-items-center">
-          <div class="col-md-8">
-            <h2 class="mb-0"><i class="fas fa-chart-line me-2"></i>School MAP Scores: Year at a Glance</h2>
-          </div>
-          <div class="col-md-4">
-            <div class="input-group">
-              <label class="input-group-text" for="yearSelect"><i class="far fa-calendar-alt"></i></label>
-              <select class="form-select" id="yearSelect" onchange="loadDataForYear()">
-                <option value="" disabled selected>Select Source Year...</option>
-                <!-- Options will be populated by JS -->
-              </select>
-            </div>
-          </div>
+
+    <!-- --------------------TABS CONTAINER------------------------------------ -->
+
+    <div class="tabs-container">
+
+        <h2 class="mb-0" style="text-align:center;color:white;padding:10px 0px;">
+            School MAP Scores
+        </h2>
+
+   
+        <input type="radio" name="tab" id="tab1" checked>
+        <input type="radio" name="tab" id="tab2">
+
+    <!-- --------------------TABS ------------------------------------ -->
+        <div class="tabs">
+            <label for="tab1">
+                <i class="fas fa-chart-line me-2"></i>
+                Historical View
+            </label>
+
+            <label for="tab2">
+                <i class="fas fa-chart-line me-2"></i>
+                Current Year at a Glance
+            </label>
         </div>
-      </div>
+    <!-- --------------------Historical View Tab------------------------------------ -->
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <div class="content content-1">
+                <div class="row">
+                    <div class="col-12">
+                        <h4 class="section-title">All Years Grades EOY AND BOY</h4>
+                    </div>
+                </div>
+
+
+
+                <div class="chart-container">
+                    <canvas id="chart-all-years-boy-eoy"></canvas>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <h4 class="section-title">All Years Grades BOY Only</h4>
+                    </div>
+                </div>
+
+
+                <div class="chart-container">
+                    <canvas id="chart-all-years-boy-only"></canvas>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <h4 class="section-title">All Years Grades EOY Only</h4>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="chart-all-years-eoy-only"></canvas>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <h4 class="section-title">FILTER VIEW</h4>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="fw-bold">Select Grade</label>
+                        <select id="gradeFilter" class="form-select" onchange="loadFilteredGraph()">
+                            <option value="6">Grade 6</option>
+                            <option value="7">Grade 7</option>
+                            <option value="8">Grade 8</option>
+                            <option value="9">Grade 9</option>
+                            <option value="10">Grade 10</option>
+                            <option value="11">Grade 11</option>
+                            <option value="12">Grade 12</option>
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="fw-bold">View Type</label>
+                        <select id="viewType" class="form-select" onchange="loadFilteredGraph()">
+                            <option value="both">BOY & EOY</option>
+                            <option value="boy">BOY Only</option>
+                            <option value="eoy">EOY Only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="chart-filtered-grade"></canvas>
+                </div>
+
+
+            </div>
+    <!-- --------------------Year At A Glance Tab------------------------------------ -->
+   
+            <div class="content content-2">
+
+                <!-- Header Section -->
+                <div class="container-fluid dashboard-header">
+                    <div class="container">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h2 class="mb-0"><i class="fas fa-chart-line me-2"></i>School MAP Scores: Year at a
+                                    Glance</h2>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <label class="input-group-text" for="yearSelect"><i
+                                            class="far fa-calendar-alt"></i></label>
+                                    <select class="form-select" id="yearSelect" onchange="loadDataForYear()">
+                                        <option value="" disabled selected>Select Source Year...</option>
+                                        <!-- Options will be populated by JS -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container pb-5">
+
+                    <!-- KEY METRICS SECTION -->
+                    <div class="row mb-2">
+                        <div class="col-12">
+                            <h4 class="section-title">Key Metrics (Averages)</h4>
+                        </div>
+                    </div>
+
+                    <!-- Row 1: Percentiles -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="metric-card">
+                                <div class="metric-title">MATH %TILE</div>
+                                <div class="metric-body">
+                                    <div class="score-block">
+                                        <div class="score-value" id="metric-math-pct-boy">--</div>
+                                        <div class="score-label">BOY</div>
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="score-block">
+                                        <div class="score-value" id="metric-math-pct-eoy">--</div>
+                                        <div class="score-label">EOY</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="metric-card">
+                                <div class="metric-title">READING %TILE</div>
+                                <div class="metric-body">
+                                    <div class="score-block">
+                                        <div class="score-value" id="metric-read-pct-boy">--</div>
+                                        <div class="score-label">BOY</div>
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="score-block">
+                                        <div class="score-value" id="metric-read-pct-eoy">--</div>
+                                        <div class="score-label">EOY</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: RIT Scores -->
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <div class="metric-card">
+                                <div class="metric-title">MATH RIT</div>
+                                <div class="metric-body">
+                                    <div class="score-block">
+                                        <div class="score-value text-primary" id="metric-math-rit-boy">--</div>
+                                        <div class="score-label">BOY</div>
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="score-block">
+                                        <div class="score-value text-primary" id="metric-math-rit-eoy">--</div>
+                                        <div class="score-label">EOY</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="metric-card">
+                                <div class="metric-title">READING RIT</div>
+                                <div class="metric-body">
+                                    <div class="score-block">
+                                        <div class="score-value text-primary" id="metric-read-rit-boy">--</div>
+                                        <div class="score-label">BOY</div>
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="score-block">
+                                        <div class="score-value text-primary" id="metric-read-rit-eoy">--</div>
+                                        <div class="score-label">EOY</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 1: GRADE LEVEL PERFORMANCE -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h4 class="section-title">Section 1: Grade Level Performance (6-12)</h4>
+                        </div>
+                    </div>
+
+                    <!-- Grade: Percentiles -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-grade-math-pct"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-grade-read-pct"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Grade: RIT -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-grade-math-rit"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-grade-read-rit"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: DIVISION PERFORMANCE -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h4 class="section-title">Section 2: Division (MS vs HS)</h4>
+                        </div>
+                    </div>
+
+                    <!-- Division: Percentiles -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-div-math-pct"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-div-read-pct"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Division: RIT -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-div-math-rit"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-div-read-rit"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: GENDER PERFORMANCE -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h4 class="section-title">Section 3: Gender (Male vs Female)</h4>
+                        </div>
+                    </div>
+
+                    <!-- Gender: Percentiles -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-gender-math-pct"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-gender-read-pct"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Gender: RIT -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-gender-math-rit"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="chart-gender-read-rit"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <div class="container pb-5">
-      
-      <!-- KEY METRICS SECTION -->
-      <div class="row mb-2">
-        <div class="col-12"><h4 class="section-title">Key Metrics (Averages)</h4></div>
-      </div>
-      
-      <!-- Row 1: Percentiles -->
-      <div class="row">
-        <div class="col-md-6">
-          <div class="metric-card">
-            <div class="metric-title">MATH %TILE</div>
-            <div class="metric-body">
-              <div class="score-block">
-                <div class="score-value" id="metric-math-pct-boy">--</div>
-                <div class="score-label">BOY</div>
-              </div>
-              <div class="divider"></div>
-              <div class="score-block">
-                <div class="score-value" id="metric-math-pct-eoy">--</div>
-                <div class="score-label">EOY</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="metric-card">
-            <div class="metric-title">READING %TILE</div>
-            <div class="metric-body">
-              <div class="score-block">
-                <div class="score-value" id="metric-read-pct-boy">--</div>
-                <div class="score-label">BOY</div>
-              </div>
-              <div class="divider"></div>
-              <div class="score-block">
-                <div class="score-value" id="metric-read-pct-eoy">--</div>
-                <div class="score-label">EOY</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <!-- -------------------------------------------------------- -->
 
-      <!-- Row 2: RIT Scores -->
-      <div class="row mt-2">
-        <div class="col-md-6">
-          <div class="metric-card">
-            <div class="metric-title">MATH RIT</div>
-            <div class="metric-body">
-              <div class="score-block">
-                <div class="score-value text-primary" id="metric-math-rit-boy">--</div>
-                <div class="score-label">BOY</div>
-              </div>
-              <div class="divider"></div>
-              <div class="score-block">
-                <div class="score-value text-primary" id="metric-math-rit-eoy">--</div>
-                <div class="score-label">EOY</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="metric-card">
-            <div class="metric-title">READING RIT</div>
-            <div class="metric-body">
-              <div class="score-block">
-                <div class="score-value text-primary" id="metric-read-rit-boy">--</div>
-                <div class="score-label">BOY</div>
-              </div>
-              <div class="divider"></div>
-              <div class="score-block">
-                <div class="score-value text-primary" id="metric-read-rit-eoy">--</div>
-                <div class="score-label">EOY</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 1: GRADE LEVEL PERFORMANCE -->
-      <div class="row">
-        <div class="col-12"><h4 class="section-title">Section 1: Grade Level Performance (6-12)</h4></div>
-      </div>
-      
-      <!-- Grade: Percentiles -->
-      <div class="row">
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-grade-math-pct"></canvas>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-grade-read-pct"></canvas>
-          </div>
-        </div>
-      </div>
-      <!-- Grade: RIT -->
-      <div class="row">
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-grade-math-rit"></canvas>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-grade-read-rit"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 2: DIVISION PERFORMANCE -->
-      <div class="row">
-        <div class="col-12"><h4 class="section-title">Section 2: Division (MS vs HS)</h4></div>
-      </div>
-
-      <!-- Division: Percentiles -->
-      <div class="row">
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-div-math-pct"></canvas>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-div-read-pct"></canvas>
-          </div>
-        </div>
-      </div>
-      <!-- Division: RIT -->
-      <div class="row">
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-div-math-rit"></canvas>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-div-read-rit"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 3: GENDER PERFORMANCE -->
-      <div class="row">
-        <div class="col-12"><h4 class="section-title">Section 3: Gender (Male vs Female)</h4></div>
-      </div>
-
-      <!-- Gender: Percentiles -->
-      <div class="row">
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-gender-math-pct"></canvas>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-gender-read-pct"></canvas>
-          </div>
-        </div>
-      </div>
-      <!-- Gender: RIT -->
-      <div class="row">
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-gender-math-rit"></canvas>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="chart-container">
-            <canvas id="chart-gender-read-rit"></canvas>
-          </div>
-        </div>
-      </div>
-
-    </div>
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -321,174 +505,400 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
 
     <script>
-      // Register the datalabels plugin globally
-      Chart.register(ChartDataLabels);
+        // Register the datalabels plugin globally
+        Chart.register(ChartDataLabels);
 
-      // Global Chart Instances (to destroy before re-rendering)
-      const chartInstances = {};
+        // Global Chart Instances (to destroy before re-rendering)
+        const chartInstances = {};
 
-      // Initialize Dashboard
-      window.onload = function() {
-        // 1. Fetch available Years for the dropdown
-        google.script.run
-          .withSuccessHandler(populateYears)
-          .withFailureHandler(handleError)
-          .getUniqueYears();
-      };
+        // Initialize Dashboard
+        window.onload = function () {
+            // 1. Fetch available Years for the dropdown
+            google.script.run
+                .withSuccessHandler(populateYears)
+                .withFailureHandler(handleError)
+                .getUniqueYears();
+        };
 
-      function populateYears(years) {
-        const select = document.getElementById('yearSelect');
-        // Clear existing options except the default
-        select.innerHTML = '<option value="" disabled selected>Select Source Year...</option>';
-        
-        years.forEach(year => {
-          const option = document.createElement('option');
-          option.value = year;
-          option.text = year;
-          select.appendChild(option);
-        });
+        function populateYears(years) {
+            const select = document.getElementById('yearSelect');
+            // Clear existing options except the default
+            select.innerHTML = '<option value="" disabled selected>Select Source Year...</option>';
 
-        // Auto-select first year and load data if available
-        if (years.length > 0) {
-          select.value = years[0];
-          loadDataForYear();
-        } else {
-          document.getElementById('loading-overlay').style.display = 'none';
-          alert("No source years found in 'COMBINED_DATA' sheet.");
-        }
-      }
+            years.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.text = year;
+                select.appendChild(option);
+            });
 
-      function loadDataForYear() {
-        const year = document.getElementById('yearSelect').value;
-        if (!year) return;
-
-        // Show loader
-        document.getElementById('loading-overlay').style.display = 'flex';
-
-        // Call Backend
-        google.script.run
-          .withSuccessHandler(renderDashboard)
-          .withFailureHandler(handleError)
-          .getDashboardData(year);
-      }
-
-      function renderDashboard(data) {
-        console.log("Data Received:", data);
-
-        // 1. Update Key Metrics Tiles
-        updateMetric('metric-math-pct', data.metrics.mathPct);
-        updateMetric('metric-read-pct', data.metrics.readPct);
-        updateMetric('metric-math-rit', data.metrics.mathRit);
-        updateMetric('metric-read-rit', data.metrics.readRit);
-
-        // 2. Render Charts
-        
-        // Section 1: Grades
-        createChart('chart-grade-math-pct', 'Math %tile by Grade', data.grades.labels, data.grades.mathPctBOY, data.grades.mathPctEOY);
-        createChart('chart-grade-read-pct', 'Reading %tile by Grade', data.grades.labels, data.grades.readPctBOY, data.grades.readPctEOY);
-        createChart('chart-grade-math-rit', 'Math RIT by Grade', data.grades.labels, data.grades.mathRitBOY, data.grades.mathRitEOY);
-        createChart('chart-grade-read-rit', 'Reading RIT by Grade', data.grades.labels, data.grades.readRitBOY, data.grades.readRitEOY);
-
-        // Section 2: Division
-        createChart('chart-div-math-pct', 'Math %tile by Division', data.divisions.labels, data.divisions.mathPctBOY, data.divisions.mathPctEOY);
-        createChart('chart-div-read-pct', 'Reading %tile by Division', data.divisions.labels, data.divisions.readPctBOY, data.divisions.readPctEOY);
-        createChart('chart-div-math-rit', 'Math RIT by Division', data.divisions.labels, data.divisions.mathRitBOY, data.divisions.mathRitEOY);
-        createChart('chart-div-read-rit', 'Reading RIT by Division', data.divisions.labels, data.divisions.readRitBOY, data.divisions.readRitEOY);
-
-        // Section 3: Gender
-        createChart('chart-gender-math-pct', 'Math %tile by Gender', data.gender.labels, data.gender.mathPctBOY, data.gender.mathPctEOY);
-        createChart('chart-gender-read-pct', 'Reading %tile by Gender', data.gender.labels, data.gender.readPctBOY, data.gender.readPctEOY);
-        createChart('chart-gender-math-rit', 'Math RIT by Gender', data.gender.labels, data.gender.mathRitBOY, data.gender.mathRitEOY);
-        createChart('chart-gender-read-rit', 'Reading RIT by Gender', data.gender.labels, data.gender.readRitBOY, data.gender.readRitEOY);
-
-        // Hide loader
-        document.getElementById('loading-overlay').style.display = 'none';
-      }
-
-      // Helper: Update Metric Tiles
-      function updateMetric(baseId, values) {
-        // Handle cases where there is no data (NaN)
-        const boyVal = isNaN(values.boy) ? '-' : Math.round(values.boy);
-        const eoyVal = isNaN(values.eoy) ? '-' : Math.round(values.eoy);
-        
-        document.getElementById(baseId + '-boy').innerText = boyVal;
-        document.getElementById(baseId + '-eoy').innerText = eoyVal;
-      }
-
-      // Helper: Create/Update Chart
-      function createChart(canvasId, label, xLabels, boyData, eoyData) {
-        const ctx = document.getElementById(canvasId).getContext('2d');
-        
-        // Destroy previous instance if exists
-        if (chartInstances[canvasId]) {
-          chartInstances[canvasId].destroy();
-        }
-
-        chartInstances[canvasId] = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: xLabels,
-            datasets: [
-              {
-                label: 'BOY',
-                data: boyData,
-                backgroundColor: 'rgba(54, 162, 235, 0.7)',
-                borderColor: 'rgba(54, 162, 235, 1)',
-                borderWidth: 1
-              },
-              {
-                label: 'EOY',
-                data: eoyData,
-                backgroundColor: 'rgba(75, 192, 192, 0.7)',
-                borderColor: 'rgba(75, 192, 192, 1)',
-                borderWidth: 1
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              title: {
-                display: true,
-                text: label,
-                font: { size: 16 }
-              },
-              legend: {
-                position: 'top',
-              },
-              // Data Labels Configuration
-              datalabels: {
-                anchor: 'end',
-                align: 'end',
-                offset: -5, // Small offset from the edge
-                color: '#444',
-                font: {
-                  weight: 'bold',
-                  size: 11
-                },
-                formatter: function(value) {
-                  return value != null ? Math.round(value) : '';
-                }
-              }
-            },
-            scales: {
-              y: {
-                beginAtZero: true,
-                // Add some padding at top for labels
-                grace: '10%' 
-              }
+            // Auto-select first year and load data if available
+            if (years.length > 0) {
+                select.value = years[0];
+                loadDataForYear();
+            } else {
+                document.getElementById('loading-overlay').style.display = 'none';
+                alert("No source years found in 'COMBINED_DATA' sheet.");
             }
-          }
-        });
-      }
+        }
 
-      function handleError(error) {
-        console.error(error);
-        document.getElementById('loading-overlay').style.display = 'none';
-        // Friendly error for user
-        alert("An error occurred loading data. Please check console or contact admin.\n\nError: " + error.message);
-      }
+        function loadDataForYear() {
+            const year = document.getElementById('yearSelect').value;
+            if (!year) return;
+
+            // Show loader
+            document.getElementById('loading-overlay').style.display = 'flex';
+
+            // Call Backend
+            google.script.run
+                .withSuccessHandler(renderDashboard)
+                .withFailureHandler(handleError)
+                .getDashboardData(year);
+        }
+
+        function renderDashboard(data) {
+            console.log("Data Received:", data);
+
+            // 1. Update Key Metrics Tiles
+            updateMetric('metric-math-pct', data.metrics.mathPct);
+            updateMetric('metric-read-pct', data.metrics.readPct);
+            updateMetric('metric-math-rit', data.metrics.mathRit);
+            updateMetric('metric-read-rit', data.metrics.readRit);
+
+            // 2. Render Charts
+
+            // Section 1: Grades
+            createChart('chart-grade-math-pct', 'Math %tile by Grade', data.grades.labels, data.grades.mathPctBOY, data.grades.mathPctEOY);
+            createChart('chart-grade-read-pct', 'Reading %tile by Grade', data.grades.labels, data.grades.readPctBOY, data.grades.readPctEOY);
+            createChart('chart-grade-math-rit', 'Math RIT by Grade', data.grades.labels, data.grades.mathRitBOY, data.grades.mathRitEOY);
+            createChart('chart-grade-read-rit', 'Reading RIT by Grade', data.grades.labels, data.grades.readRitBOY, data.grades.readRitEOY);
+
+            // Section 2: Division
+            createChart('chart-div-math-pct', 'Math %tile by Division', data.divisions.labels, data.divisions.mathPctBOY, data.divisions.mathPctEOY);
+            createChart('chart-div-read-pct', 'Reading %tile by Division', data.divisions.labels, data.divisions.readPctBOY, data.divisions.readPctEOY);
+            createChart('chart-div-math-rit', 'Math RIT by Division', data.divisions.labels, data.divisions.mathRitBOY, data.divisions.mathRitEOY);
+            createChart('chart-div-read-rit', 'Reading RIT by Division', data.divisions.labels, data.divisions.readRitBOY, data.divisions.readRitEOY);
+
+            // Section 3: Gender
+            createChart('chart-gender-math-pct', 'Math %tile by Gender', data.gender.labels, data.gender.mathPctBOY, data.gender.mathPctEOY);
+            createChart('chart-gender-read-pct', 'Reading %tile by Gender', data.gender.labels, data.gender.readPctBOY, data.gender.readPctEOY);
+            createChart('chart-gender-math-rit', 'Math RIT by Gender', data.gender.labels, data.gender.mathRitBOY, data.gender.mathRitEOY);
+            createChart('chart-gender-read-rit', 'Reading RIT by Gender', data.gender.labels, data.gender.readRitBOY, data.gender.readRitEOY);
+
+            // Hide loader
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+
+        // Helper: Update Metric Tiles
+        function updateMetric(baseId, values) {
+            // Handle cases where there is no data (NaN)
+            const boyVal = isNaN(values.boy) ? '-' : Math.round(values.boy);
+            const eoyVal = isNaN(values.eoy) ? '-' : Math.round(values.eoy);
+
+            document.getElementById(baseId + '-boy').innerText = boyVal;
+            document.getElementById(baseId + '-eoy').innerText = eoyVal;
+        }
+
+        // Helper: Create/Update Chart
+        function createChart(canvasId, label, xLabels, boyData, eoyData) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            // Destroy previous instance if exists
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+
+            chartInstances[canvasId] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: xLabels,
+                    datasets: [
+                        {
+                            label: 'BOY',
+                            data: boyData,
+                            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'EOY',
+                            data: eoyData,
+                            backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: label,
+                            font: { size: 16 }
+                        },
+                        legend: {
+                            position: 'top',
+                        },
+                        // Data Labels Configuration
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: -5, // Small offset from the edge
+                            color: '#444',
+                            font: {
+                                weight: 'bold',
+                                size: 11
+                            },
+                            formatter: function (value) {
+                                return value != null ? Math.round(value) : '';
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            // Add some padding at top for labels
+                            grace: '10%'
+                        }
+                    }
+                }
+            });
+        }
+
+        function handleError(error) {
+            console.error(error);
+            document.getElementById('loading-overlay').style.display = 'none';
+            // Friendly error for user
+            alert("An error occurred loading data. Please check console or contact admin.\n\nError: " + error.message);
+        }
+
+
+
+
+
+        // ----------------------------------
+
+        window.onload = function () {
+            google.script.run
+                .withSuccessHandler(populateYears)
+                .withFailureHandler(handleError)
+                .getUniqueYears();
+
+            loadAllYearsSingleGraph();
+            loadAllYearsBOYOnly();    // BOY only
+            loadAllYearsEOYOnly();
+            loadFilteredGraph();
+
+        };
+
+        function loadAllYearsSingleGraph() {
+            document.getElementById('loading-overlay').style.display = 'flex';
+
+            google.script.run
+                .withSuccessHandler(drawAllYearsSingleGraph)
+                .withFailureHandler(handleError)
+                .getAllYearsAllGradesSingleGraph();
+        }
+
+        function drawAllYearsSingleGraph(data) {
+            const ctx = document
+                .getElementById('chart-all-years-boy-eoy')
+                .getContext('2d');
+
+            if (chartInstances['allYearsGrades']) {
+                chartInstances['allYearsGrades'].destroy();
+            }
+
+            chartInstances['allYearsGrades'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'BOY',
+                            data: data.boyData,
+                            backgroundColor: 'rgba(54,162,235,0.7)'
+                        },
+                        {
+                            label: 'EOY',
+                            data: data.eoyData,
+                            backgroundColor: 'rgba(75,192,192,0.7)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'All Years – All Grades (BOY vs EOY)'
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: v => Math.round(v)
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+
+        function loadAllYearsBOYOnly() {
+            google.script.run
+                .withSuccessHandler(drawAllYearsBOYOnly)
+                .withFailureHandler(handleError)
+                .getAllYearsAllGradesOnlyBOY();
+        }
+
+        function drawAllYearsBOYOnly(data) {
+            const ctx = document.getElementById('chart-all-years-boy-only').getContext('2d');
+
+            if (chartInstances['boyOnly']) chartInstances['boyOnly'].destroy();
+
+            chartInstances['boyOnly'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'BOY',
+                        data: data.data,
+                        backgroundColor: 'rgba(54,162,235,0.7)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'All Years – All Grades (BOY Only)'
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top'
+                        }
+                    },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function loadAllYearsEOYOnly() {
+            google.script.run
+                .withSuccessHandler(drawAllYearsEOYOnly)
+                .withFailureHandler(handleError)
+                .getAllYearsAllGradesOnlyEOY();
+        }
+
+        function drawAllYearsEOYOnly(data) {
+            const ctx = document.getElementById('chart-all-years-eoy-only').getContext('2d');
+
+            if (chartInstances['eoyOnly']) chartInstances['eoyOnly'].destroy();
+
+            chartInstances['eoyOnly'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'EOY',
+                        data: data.data,
+                        backgroundColor: 'rgba(75,192,192,0.7)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'All Years – All Grades (EOY Only)'
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top'
+                        }
+                    },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function loadFilteredGraph() {
+            const grade = document.getElementById('gradeFilter').value;
+            const viewType = document.getElementById('viewType').value;
+
+            document.getElementById('loading-overlay').style.display = 'flex';
+
+            google.script.run
+                .withSuccessHandler(drawFilteredGraph)
+                .withFailureHandler(handleError)
+                .getFilteredGradeData(grade, viewType);
+        }
+
+        function drawFilteredGraph(data) {
+            const ctx = document.getElementById('chart-filtered-grade').getContext('2d');
+
+            if (chartInstances['filtered']) {
+                chartInstances['filtered'].destroy();
+            }
+
+            const datasets = [];
+
+            if (data.viewType === 'boy' || data.viewType === 'both') {
+                datasets.push({
+                    label: 'BOY',
+                    data: data.boyData,
+                    backgroundColor: 'rgba(54,162,235,0.7)'
+                });
+            }
+
+            if (data.viewType === 'eoy' || data.viewType === 'both') {
+                datasets.push({
+                    label: 'EOY',
+                    data: data.eoyData,
+                    backgroundColor: 'rgba(75,192,192,0.7)'
+                });
+            }
+
+            chartInstances['filtered'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Grade ${document.getElementById('gradeFilter').value} – Year Wise`
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: v => Math.round(v)
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+
+
     </script>
-  </body>
+</body>
+
 </html>
