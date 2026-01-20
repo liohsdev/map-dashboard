@@ -207,7 +207,7 @@ function getDashboardData(selectedYear) {
     // --- Calculate Averages & Format for Frontend ---
 
     function safeAvg(sum, count) {
-        return count > 0 ? Number((sum / count).toFixed(1)) : 0; // Return 0 or null if no data
+        return count > 0 ? Math.round(sum / count) : 0; // Return 0 or null if no data
     }
 
     // Process Groups into Arrays (Labels, BOY array, EOY array)
@@ -337,8 +337,9 @@ function getAllYearsAllGradesSingleGraph() {
         )
         .forEach(i => {
             labels.push(`${i.year} - G${i.grade}`);
-            boyData.push(i.boyCount ? +(i.boySum / i.boyCount).toFixed(1) : 0);
-            eoyData.push(i.eoyCount ? +(i.eoySum / i.eoyCount).toFixed(1) : 0);
+            boyData.push(i.boyCount ? Math.round(i.boySum / i.boyCount) : 0);
+            eoyData.push(i.eoyCount ? Math.round(i.eoySum / i.eoyCount) : 0);
+
         });
 
     return {
@@ -347,6 +348,88 @@ function getAllYearsAllGradesSingleGraph() {
         eoyData
     };
 }
+
+function getAllYearsMathGraph() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('COMBINED_DATA');
+  const data = sheet.getDataRange().getValues();
+  data.shift();
+
+  const map = {};
+
+  data.forEach(r => {
+    const grade = r[1];
+    if (!grade) return;
+
+    if (!map[grade]) {
+      map[grade] = { g: grade, bS: 0, bC: 0, eS: 0, eC: 0 };
+    }
+
+    if (!isNaN(r[4])) { // BOY Math %
+      map[grade].bS += Number(r[4]);
+      map[grade].bC++;
+    }
+
+    if (!isNaN(r[5])) { // EOY Math %
+      map[grade].eS += Number(r[5]);
+      map[grade].eC++;
+    }
+  });
+
+  const labels = [], boyData = [], eoyData = [];
+
+  Object.values(map)
+    .sort((a, b) => a.g - b.g)
+    .forEach(i => {
+      labels.push('G' + i.g);
+      boyData.push(i.bC ? Math.round(i.bS / i.bC) : 0);
+      eoyData.push(i.eC ? Math.round(i.eS / i.eC) : 0);
+    });
+
+  return { labels, boyData, eoyData };
+}
+
+
+function getAllYearsReadingGraph() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('COMBINED_DATA');
+  const data = sheet.getDataRange().getValues();
+  data.shift();
+
+  const map = {};
+
+  data.forEach(r => {
+    const grade = r[1];
+    if (!grade) return;
+
+    if (!map[grade]) {
+      map[grade] = { g: grade, bS: 0, bC: 0, eS: 0, eC: 0 };
+    }
+
+    if (!isNaN(r[2])) { // BOY Reading %
+      map[grade].bS += Number(r[2]);
+      map[grade].bC++;
+    }
+
+    if (!isNaN(r[3])) { // EOY Reading %
+      map[grade].eS += Number(r[3]);
+      map[grade].eC++;
+    }
+  });
+
+  const labels = [], boyData = [], eoyData = [];
+
+  Object.values(map)
+    .sort((a, b) => a.g - b.g)
+    .forEach(i => {
+      labels.push('G' + i.g);
+      boyData.push(i.bC ? Math.round(i.bS / i.bC) : 0);
+      eoyData.push(i.eC ? Math.round(i.eS / i.eC) : 0);
+    });
+
+  return { labels, boyData, eoyData };
+}
+
+
+
 
 // --- Get All Years All Grades  All BOY Only Graph ---
 
@@ -390,7 +473,7 @@ function getAllYearsAllGradesOnlyBOY() {
         )
         .forEach(i => {
             labels.push(`${i.year} - G${i.grade}`);
-            dataArr.push(i.count ? +(i.sum / i.count).toFixed(1) : 0);
+            dataArr.push(i.count ? Math.round(i.sum / i.count) : 0);
         });
 
     return {
@@ -398,6 +481,83 @@ function getAllYearsAllGradesOnlyBOY() {
         data: dataArr
     };
 }
+
+function getAllYearsAllGradesMathBOY() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('COMBINED_DATA');
+  const data = sheet.getDataRange().getValues();
+  data.shift();
+
+  const map = {};
+
+  data.forEach(r => {
+    const year = r[10];
+    const grade = r[1];
+    if (!year || !grade) return;
+
+    const key = year + '-G' + grade;
+
+    if (!map[key]) {
+      map[key] = { y: year, g: grade, sum: 0, count: 0 };
+    }
+
+    const val = r[4]; // BOY Math %
+    if (!isNaN(val)) {
+      map[key].sum += Number(val);
+      map[key].count++;
+    }
+  });
+
+  const labels = [];
+  const dataArr = [];
+
+  Object.values(map)
+    .sort((a, b) => a.y - b.y || a.g - b.g)
+    .forEach(i => {
+      labels.push(i.y + ' - G' + i.g);
+      dataArr.push(i.count ? Math.round(i.sum / i.count) : 0);
+    });
+
+  return { labels, data: dataArr };
+}
+
+function getAllYearsAllGradesReadingBOY() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('COMBINED_DATA');
+  const data = sheet.getDataRange().getValues();
+  data.shift();
+
+  const map = {};
+
+  data.forEach(r => {
+    const year = r[10];
+    const grade = r[1];
+    if (!year || !grade) return;
+
+    const key = year + '-G' + grade;
+
+    if (!map[key]) {
+      map[key] = { y: year, g: grade, sum: 0, count: 0 };
+    }
+
+    const val = r[2]; // BOY Reading %
+    if (!isNaN(val)) {
+      map[key].sum += Number(val);
+      map[key].count++;
+    }
+  });
+
+  const labels = [];
+  const dataArr = [];
+
+  Object.values(map)
+    .sort((a, b) => a.y - b.y || a.g - b.g)
+    .forEach(i => {
+      labels.push(i.y + ' - G' + i.g);
+      dataArr.push(i.count ? Math.round(i.sum / i.count) : 0);
+    });
+
+  return { labels, data: dataArr };
+}
+
 
 // --- Get All Years All Grades  All EOY Only Graph ---
 
@@ -440,7 +600,7 @@ function getAllYearsAllGradesOnlyEOY() {
         )
         .forEach(i => {
             labels.push(`${i.year} - G${i.grade}`);
-            dataArr.push(i.count ? +(i.sum / i.count).toFixed(1) : 0);
+            dataArr.push(i.count ? Math.round(i.sum / i.count) : 0);
         });
 
     return {
@@ -449,57 +609,215 @@ function getAllYearsAllGradesOnlyEOY() {
     };
 }
 
+
+function getAllYearsAllGradesMathEOY() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('COMBINED_DATA');
+  const data = sheet.getDataRange().getValues();
+  data.shift();
+
+  const map = {};
+
+  data.forEach(r => {
+    const year = r[10];
+    const grade = r[1];
+    if (!year || !grade) return;
+
+    const key = year + '-G' + grade;
+
+    if (!map[key]) {
+      map[key] = { y: year, g: grade, sum: 0, count: 0 };
+    }
+
+    const val = r[5]; // EOY Math %
+    if (!isNaN(val)) {
+      map[key].sum += Number(val);
+      map[key].count++;
+    }
+  });
+
+  const labels = [];
+  const dataArr = [];
+
+  Object.values(map)
+    .sort((a, b) => a.y - b.y || a.g - b.g)
+    .forEach(i => {
+      labels.push(i.y + ' - G' + i.g);
+      dataArr.push(i.count ? Math.round(i.sum / i.count) : 0);
+    });
+
+  return { labels, data: dataArr };
+}
+
+function getAllYearsAllGradesReadingEOY() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('COMBINED_DATA');
+  const data = sheet.getDataRange().getValues();
+  data.shift();
+
+  const map = {};
+
+  data.forEach(r => {
+    const year = r[10];
+    const grade = r[1];
+    if (!year || !grade) return;
+
+    const key = year + '-G' + grade;
+
+    if (!map[key]) {
+      map[key] = { y: year, g: grade, sum: 0, count: 0 };
+    }
+
+    const val = r[3]; // EOY Reading %
+    if (!isNaN(val)) {
+      map[key].sum += Number(val);
+      map[key].count++;
+    }
+  });
+
+  const labels = [];
+  const dataArr = [];
+
+  Object.values(map)
+    .sort((a, b) => a.y - b.y || a.g - b.g)
+    .forEach(i => {
+      labels.push(i.y + ' - G' + i.g);
+      dataArr.push(i.count ? Math.round(i.sum / i.count) : 0);
+    });
+
+  return { labels, data: dataArr };
+}
+
+function getGlobalMathAverages() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('COMBINED_DATA');
+  const data = sheet.getDataRange().getValues();
+  data.shift();
+
+  const map = {};
+
+  data.forEach(r => {
+    const year = r[10];
+    if (!year) return;
+
+    if (!map[year]) {
+      map[year] = { bS:0, bC:0, eS:0, eC:0 };
+    }
+
+    if (!isNaN(r[4])) { map[year].bS += +r[4]; map[year].bC++; }
+    if (!isNaN(r[5])) { map[year].eS += +r[5]; map[year].eC++; }
+  });
+
+  const labels=[], boyData=[], eoyData=[];
+
+  Object.keys(map).sort().forEach(y=>{
+    const d=map[y];
+    labels.push(y);
+    boyData.push(d.bC ? Math.round(d.bS/d.bC) : 0);
+    eoyData.push(d.eC ? Math.round(d.eS/d.eC) : 0);
+  });
+
+  return { labels, boyData, eoyData };
+}
+
+function getGlobalReadingAverages() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('COMBINED_DATA');
+  const data = sheet.getDataRange().getValues();
+  data.shift();
+
+  const map = {};
+
+  data.forEach(r => {
+    const year = r[10];
+    if (!year) return;
+
+    if (!map[year]) {
+      map[year] = { bS:0, bC:0, eS:0, eC:0 };
+    }
+
+    if (!isNaN(r[2])) { map[year].bS += +r[2]; map[year].bC++; }
+    if (!isNaN(r[3])) { map[year].eS += +r[3]; map[year].eC++; }
+  });
+
+  const labels=[], boyData=[], eoyData=[];
+
+  Object.keys(map).sort().forEach(y=>{
+    const d=map[y];
+    labels.push(y);
+    boyData.push(d.bC ? Math.round(d.bS/d.bC) : 0);
+    eoyData.push(d.eC ? Math.round(d.eS/d.eC) : 0);
+  });
+
+  return { labels, boyData, eoyData };
+}
+
+
+
 // --- FILTERS ---
 // --- Get Filtered Grade Data Graph ---
 
 function getFilteredGradeData(grade, viewType) {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-    const data = sheet.getDataRange().getValues();
-    data.shift(); // header remove
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const data = sheet.getDataRange().getValues();
+  data.shift();
 
-    const yearMap = {};
+  const yearMap = {};
 
-    data.forEach(row => {
-        const yr = row[COL_SOURCE_YEAR];
-        const grd = row[COL_GRADE];
+  data.forEach(row => {
+    const yr = row[COL_SOURCE_YEAR];
+    const grd = row[COL_GRADE];
+    if (String(grd) !== String(grade)) return;
 
-        if (String(grd) !== String(grade)) return;
+    if (!yearMap[yr]) {
+      yearMap[yr] = {
+        mathBoyS:0, mathBoyC:0, mathEoyS:0, mathEoyC:0,
+        readBoyS:0, readBoyC:0, readEoyS:0, readEoyC:0
+      };
+    }
 
-        if (!yearMap[yr]) {
-            yearMap[yr] = {
-                boySum: 0,
-                boyCount: 0,
-                eoySum: 0,
-                eoyCount: 0
-            };
-        }
-        const boyVal = row[COL_BOY_MATH_PCT];
-        const eoyVal = row[COL_EOY_MATH_PCT];
+    // Math
+    if (!isNaN(row[COL_BOY_MATH_PCT])) {
+      yearMap[yr].mathBoyS += Number(row[COL_BOY_MATH_PCT]);
+      yearMap[yr].mathBoyC++;
+    }
 
-        if (!isNaN(boyVal)) {
-            yearMap[yr].boySum += Number(boyVal);
-            yearMap[yr].boyCount++;
-        }
-        if (!isNaN(eoyVal)) {
-            yearMap[yr].eoySum += Number(eoyVal);
-            yearMap[yr].eoyCount++;
-        }
-    });
+    if (!isNaN(row[COL_EOY_MATH_PCT])) {
+      yearMap[yr].mathEoyS += Number(row[COL_EOY_MATH_PCT]);
+      yearMap[yr].mathEoyC++;
+    }
 
-    const labels = Object.keys(yearMap).sort();
-    const boyData = [];
-    const eoyData = [];
+    // Reading
+    if (!isNaN(row[COL_BOY_READ_PCT])) {
+      yearMap[yr].readBoyS += Number(row[COL_BOY_READ_PCT]);
+      yearMap[yr].readBoyC++;
+    }
 
-    labels.forEach(y => {
-        const d = yearMap[y];
-        boyData.push(d.boyCount ? +(d.boySum / d.boyCount).toFixed(1) : 0);
-        eoyData.push(d.eoyCount ? +(d.eoySum / d.eoyCount).toFixed(1) : 0);
-    });
+    if (!isNaN(row[COL_EOY_READ_PCT])) {
+      yearMap[yr].readEoyS += Number(row[COL_EOY_READ_PCT]);
+      yearMap[yr].readEoyC++;
+    }
+  });
 
-    return {
-        labels,
-        boyData,
-        eoyData,
-        viewType
-    };
+  const labels = [];
+  const mathBoy = [], mathEoy = [];
+  const readBoy = [], readEoy = [];
+
+  Object.keys(yearMap).sort().forEach(y => {
+    const d = yearMap[y];
+    labels.push(y);
+
+    mathBoy.push(d.mathBoyC ? Math.round(d.mathBoyS/d.mathBoyC) : 0);
+    mathEoy.push(d.mathEoyC ? Math.round(d.mathEoyS/d.mathEoyC) : 0);
+
+    readBoy.push(d.readBoyC ? Math.round(d.readBoyS/d.readBoyC) : 0);
+    readEoy.push(d.readEoyC ? Math.round(d.readEoyS/d.readEoyC) : 0);
+  });
+
+  return {
+    labels,
+    mathBoy,
+    mathEoy,
+    readBoy,
+    readEoy,
+    viewType
+  };
 }
+
+

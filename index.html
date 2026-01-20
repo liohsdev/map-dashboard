@@ -210,6 +210,28 @@
         <!-- Tab Content -->
         <div class="tab-content">
             <div class="content content-1">
+              <div class="row">
+  <div class="col-12">
+    <h4 class="section-title">Global Averages</h4>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <h5 class="text-center">Math – Global Average</h5>
+    <div class="chart-container">
+      <canvas id="chart-global-math"></canvas>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <h5 class="text-center">Reading – Global Average</h5>
+    <div class="chart-container">
+      <canvas id="chart-global-reading"></canvas>
+    </div>
+  </div>
+</div>
+
                 <div class="row">
                     <div class="col-12">
                         <h4 class="section-title">All Years Grades EOY AND BOY</h4>
@@ -220,7 +242,25 @@
 
                 <div class="chart-container">
                     <canvas id="chart-all-years-boy-eoy"></canvas>
+                    
                 </div>
+                <div class="row">
+                <div class="col-md-6">
+                    <h4 class="section-title">Math – BOY vs EOY</h4>
+                    <div class="chart-container">
+                        <canvas id="chart-all-years-math"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h4 class="section-title">Reading – BOY vs EOY</h4>
+                    <div class="chart-container">
+                        <canvas id="chart-all-years-reading"></canvas>
+                    </div>
+                </div>
+            </div>
+
+
 
                 <div class="row">
                     <div class="col-12">
@@ -233,6 +273,21 @@
                     <canvas id="chart-all-years-boy-only"></canvas>
                 </div>
                 <div class="row">
+                <div class="col-md-6">
+                    <h4 class="section-title">Math – BOY Only</h4>
+                    <div class="chart-container">
+                         <canvas id="mathBoyOnlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h4 class="section-title">Reading – BOY Only</h4>
+                    <div class="chart-container">
+                         <canvas id="readingBoyOnlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+                <div class="row">
                     <div class="col-12">
                         <h4 class="section-title">All Years Grades EOY Only</h4>
                     </div>
@@ -241,6 +296,22 @@
                 <div class="chart-container">
                     <canvas id="chart-all-years-eoy-only"></canvas>
                 </div>
+                <div class="row">
+                <div class="col-md-6">
+                    <h4 class="section-title">Math – EOY Only</h4>
+                    <div class="chart-container">
+                        <canvas id="mathEoyOnlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h4 class="section-title">Reading – EOY Only</h4>
+                    <div class="chart-container">
+                        <canvas id="readingEoyOnlyChart"></canvas>
+                    </div>
+                </div>
+              </div>
+
 
                 <div class="row">
                     <div class="col-12">
@@ -276,6 +347,22 @@
                 <div class="chart-container">
                     <canvas id="chart-filtered-grade"></canvas>
                 </div>
+                <div class="row">
+                <div class="col-md-6">
+                  <h4 class="section-title">Math – Filtered</h4>
+                  <div class="chart-container">
+                    <canvas id="chart-filtered-math"></canvas>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <h4 class="section-title">Reading – Filtered</h4>
+                  <div class="chart-container">
+                    <canvas id="chart-filtered-reading"></canvas>
+                  </div>
+                </div>
+              </div>
+
 
 
             </div>
@@ -690,8 +777,44 @@
             loadAllYearsBOYOnly();    // BOY only
             loadAllYearsEOYOnly();
             loadFilteredGraph();
+            loadMathGraph();
+            loadReadingGraph();
+            loadMathBoyOnlyChart();
+            loadReadingBoyOnlyChart();
+            loadMathEoyOnlyChart();
+            loadReadingEoyOnlyChart();
+            loadGlobalAverages();
 
         };
+        function loadGlobalAverages() {
+  google.script.run.withSuccessHandler(d=>{
+    drawGlobalChart('chart-global-math','Global Math Average',d);
+  }).getGlobalMathAverages();
+
+  google.script.run.withSuccessHandler(d=>{
+    drawGlobalChart('chart-global-reading','Global Reading Average',d);
+  }).getGlobalReadingAverages();
+}
+function drawGlobalChart(id,title,data){
+  if(chartInstances[id]) chartInstances[id].destroy();
+
+  chartInstances[id]=new Chart(document.getElementById(id),{
+    type:'bar',
+    data:{
+      labels:data.labels,
+      datasets:[
+        {label:'BOY',data:data.boyData,backgroundColor:'rgba(54,162,235,0.7)'},
+        {label:'EOY',data:data.eoyData,backgroundColor:'rgba(75,192,192,0.7)'}
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{title:{display:true,text:title}}
+    }
+  });
+}
+
+
 
         function loadAllYearsSingleGraph() {
             document.getElementById('loading-overlay').style.display = 'flex';
@@ -895,7 +1018,214 @@
             });
 
             document.getElementById('loading-overlay').style.display = 'none';
+            drawFilteredSubjectCharts(data);
         }
+        function drawFilteredSubjectCharts(data){
+          drawOne('chart-filtered-math','Math',data.mathBoy,data.mathEoy,data.viewType,data.labels);
+          drawOne('chart-filtered-reading','Reading',data.readBoy,data.readEoy,data.viewType,data.labels);
+        }
+
+        function drawOne(id,title,boy,eoy,view,labels){
+          if(chartInstances[id]) chartInstances[id].destroy();
+
+          const sets=[];
+          if(view==='boy'||view==='both')
+            sets.push({label:'BOY',data:boy,backgroundColor:'rgba(54,162,235,0.7)'});
+
+          if(view==='eoy'||view==='both')
+            sets.push({label:'EOY',data:eoy,backgroundColor:'rgba(75,192,192,0.7)'});
+
+          chartInstances[id]=new Chart(document.getElementById(id),{
+            type:'bar',
+            data:{labels:labels,datasets:sets},
+            options:{responsive:true,plugins:{title:{display:true,text:title}}}
+          });
+        }
+
+
+
+        function loadMathGraph(){
+          google.script.run.withSuccessHandler(d=>{
+            drawGraph('chart-all-years-math','Math %tile',d);
+          }).getAllYearsMathGraph();
+        }
+
+        function loadReadingGraph(){
+          google.script.run.withSuccessHandler(d=>{
+            drawGraph('chart-all-years-reading','Reading %tile',d);
+          }).getAllYearsReadingGraph();
+        }
+
+        function drawGraph(id,title,data){
+          if(chartInstances[id]) chartInstances[id].destroy();
+          chartInstances[id]=new Chart(document.getElementById(id),{
+            type:'bar',
+            data:{
+              labels:data.labels,
+              datasets:[
+                {label:'BOY',data:data.boyData,backgroundColor:'rgba(54,162,235,0.7)'},
+                {label:'EOY',data:data.eoyData,backgroundColor:'rgba(75,192,192,0.7)'}
+              ]
+            },
+            options:{
+              responsive:true,
+              plugins:{title:{display:true,text:title}}
+            }
+          });
+        }
+
+        function loadMathBoyOnlyChart() {
+  google.script.run
+    .withSuccessHandler(drawMathBoyOnlyChart)
+    .withFailureHandler(handleError)
+    .getAllYearsAllGradesMathBOY();
+}
+
+function drawMathBoyOnlyChart(data) {
+  const ctx = document.getElementById('mathBoyOnlyChart').getContext('2d');
+  
+  if(chartInstances['mathBoyOnlyChart']) chartInstances['mathBoyOnlyChart'].destroy();
+  
+  chartInstances['mathBoyOnlyChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: 'BOY Math %',
+        data: data.data,
+        backgroundColor: 'rgba(54,162,235,0.7)'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: {
+          display: true,
+          text: 'All Years – Math (BOY Only)'
+        },
+        datalabels: {
+          anchor: 'end',
+          align: 'top',
+          formatter: v => Math.round(v)
+        }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+
+function loadReadingBoyOnlyChart() {
+  google.script.run
+    .withSuccessHandler(drawReadingBoyOnlyChart)
+    .withFailureHandler(handleError)
+    .getAllYearsAllGradesReadingBOY();
+}
+
+function drawReadingBoyOnlyChart(data) {
+  const ctx = document.getElementById('readingBoyOnlyChart').getContext('2d');
+
+  if(chartInstances['readingBoyOnlyChart']) chartInstances['readingBoyOnlyChart'].destroy();
+
+  chartInstances['readingBoyOnlyChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: 'BOY Reading %',
+        data: data.data,
+        backgroundColor: 'rgba(75,192,192,0.7)'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: {
+          display: true,
+          text: 'All Years – Reading (BOY Only)'
+        },
+        datalabels: {
+          anchor: 'end',
+          align: 'top',
+          formatter: v => Math.round(v)
+        }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+function loadMathEoyOnlyChart() {
+  google.script.run
+    .withSuccessHandler(drawMathEoyOnlyChart)
+    .withFailureHandler(handleError)
+    .getAllYearsAllGradesMathEOY();
+}
+
+function drawMathEoyOnlyChart(data) {
+  const ctx = document.getElementById('mathEoyOnlyChart').getContext('2d');
+  
+  if(chartInstances['mathEoyOnlyChart']) chartInstances['mathEoyOnlyChart'].destroy();
+
+  chartInstances['mathEoyOnlyChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: 'EOY Math %',
+        data: data.data,
+        backgroundColor: 'rgba(255,99,132,0.7)'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: 'All Years – Math (EOY Only)' },
+        datalabels: { anchor: 'end', align: 'top', formatter: v => Math.round(v) }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+
+function loadReadingEoyOnlyChart() {
+  google.script.run
+    .withSuccessHandler(drawReadingEoyOnlyChart)
+    .withFailureHandler(handleError)
+    .getAllYearsAllGradesReadingEOY();
+}
+
+function drawReadingEoyOnlyChart(data) {
+  const ctx = document.getElementById('readingEoyOnlyChart').getContext('2d');
+
+  if(chartInstances['readingEoyOnlyChart']) chartInstances['readingEoyOnlyChart'].destroy();
+
+  chartInstances['readingEoyOnlyChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: 'EOY Reading %',
+        data: data.data,
+        backgroundColor: 'rgba(153,102,255,0.7)'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: 'All Years – Reading (EOY Only)' },
+        datalabels: { anchor: 'end', align: 'top', formatter: v => Math.round(v) }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+
 
 
     </script>
