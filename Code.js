@@ -25,6 +25,12 @@ function doGet() {
         .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+
+function isValidNumber(val) {
+  return val !== "" && val !== null && !isNaN(val);
+}
+
+
 /**
  * Fetches unique SOURCE_YEAR values for the dropdown.
  */
@@ -126,7 +132,7 @@ function getDashboardData(selectedYear) {
     // Helper to process a single value and add to accumulator
     function accumulate(value, targetObj, type, period) {
         // Check if value is a valid number
-        if (value !== "" && value !== null && !isNaN(value)) {
+        if (value !== "" && value !== null && isValidNumber(value)) {
             const num = parseFloat(value);
             if (period === 'boy') {
                 targetObj[type].boySum += num;
@@ -140,7 +146,7 @@ function getDashboardData(selectedYear) {
 
     // Helper for Global metrics (simpler structure)
     function accumulateGlobal(value, targetObj, period) {
-        if (value !== "" && value !== null && !isNaN(value)) {
+        if (value !== "" && value !== null && isValidNumber(value)) {
             const num = parseFloat(value);
             if (period === 'boy') {
                 targetObj.boy += num;
@@ -220,7 +226,7 @@ function getDashboardData(selectedYear) {
                 // Try to sort numerically if possible (Grades 6, 7, 8...)
                 const numA = parseInt(a.replace(/\D/g, '')); // remove non-digits
                 const numB = parseInt(b.replace(/\D/g, ''));
-                if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+                if (isValidNumber(numA) && isValidNumber(numB)) return numA - numB;
                 return a.localeCompare(b);
             });
         } else {
@@ -316,11 +322,11 @@ function getAllYearsAllGradesSingleGraph() {
         const boyVal = row[COL_BOY_MATH_PCT];
         const eoyVal = row[COL_EOY_MATH_PCT];
 
-        if (!isNaN(boyVal)) {
+        if (isValidNumber(boyVal)) {
             map[key].boySum += Number(boyVal);
             map[key].boyCount++;
         }
-        if (!isNaN(eoyVal)) {
+        if (isValidNumber(eoyVal)) {
             map[key].eoySum += Number(eoyVal);
             map[key].eoyCount++;
         }
@@ -364,12 +370,12 @@ function getAllYearsMathGraph() {
       map[grade] = { g: grade, bS: 0, bC: 0, eS: 0, eC: 0 };
     }
 
-    if (!isNaN(r[4])) { // BOY Math %
+    if (isValidNumber(r[4])) { // BOY Math %
       map[grade].bS += Number(r[4]);
       map[grade].bC++;
     }
 
-    if (!isNaN(r[5])) { // EOY Math %
+    if (isValidNumber(r[5])) { // EOY Math %
       map[grade].eS += Number(r[5]);
       map[grade].eC++;
     }
@@ -404,12 +410,12 @@ function getAllYearsReadingGraph() {
       map[grade] = { g: grade, bS: 0, bC: 0, eS: 0, eC: 0 };
     }
 
-    if (!isNaN(r[2])) { // BOY Reading %
+    if (isValidNumber(r[2])) { // BOY Reading %
       map[grade].bS += Number(r[2]);
       map[grade].bC++;
     }
 
-    if (!isNaN(r[3])) { // EOY Reading %
+    if (isValidNumber(r[3])) { // EOY Reading %
       map[grade].eS += Number(r[3]);
       map[grade].eC++;
     }
@@ -458,7 +464,7 @@ function getAllYearsAllGradesOnlyBOY() {
         }
 
         const boyVal = row[COL_BOY_MATH_PCT];
-        if (!isNaN(boyVal)) {
+        if (isValidNumber(boyVal)) {
             map[key].sum += Number(boyVal);
             map[key].count++;
         }
@@ -501,7 +507,7 @@ function getAllYearsAllGradesMathBOY() {
     }
 
     const val = r[4]; // BOY Math %
-    if (!isNaN(val)) {
+    if (isValidNumber(val)) {
       map[key].sum += Number(val);
       map[key].count++;
     }
@@ -539,7 +545,7 @@ function getAllYearsAllGradesReadingBOY() {
     }
 
     const val = r[2]; // BOY Reading %
-    if (!isNaN(val)) {
+    if (isValidNumber(val)) {
       map[key].sum += Number(val);
       map[key].count++;
     }
@@ -585,7 +591,7 @@ function getAllYearsAllGradesOnlyEOY() {
         }
 
         const eoyVal = row[COL_EOY_MATH_PCT];
-        if (!isNaN(eoyVal)) {
+        if (isValidNumber(eoyVal)) {
             map[key].sum += Number(eoyVal);
             map[key].count++;
         }
@@ -629,7 +635,7 @@ function getAllYearsAllGradesMathEOY() {
     }
 
     const val = r[5]; // EOY Math %
-    if (!isNaN(val)) {
+    if (isValidNumber(val)) {
       map[key].sum += Number(val);
       map[key].count++;
     }
@@ -667,7 +673,7 @@ function getAllYearsAllGradesReadingEOY() {
     }
 
     const val = r[3]; // EOY Reading %
-    if (!isNaN(val)) {
+    if (isValidNumber(val)) {
       map[key].sum += Number(val);
       map[key].count++;
     }
@@ -701,8 +707,8 @@ function getGlobalMathAverages() {
       map[year] = { bS:0, bC:0, eS:0, eC:0 };
     }
 
-    if (!isNaN(r[4])) { map[year].bS += +r[4]; map[year].bC++; }
-    if (!isNaN(r[5])) { map[year].eS += +r[5]; map[year].eC++; }
+    if (isValidNumber(r[4])) { map[year].bS += +r[4]; map[year].bC++; }
+    if (isValidNumber(r[5])) { map[year].eS += +r[5]; map[year].eC++; }
   });
 
   const labels=[], boyData=[], eoyData=[];
@@ -732,8 +738,8 @@ function getGlobalReadingAverages() {
       map[year] = { bS:0, bC:0, eS:0, eC:0 };
     }
 
-    if (!isNaN(r[2])) { map[year].bS += +r[2]; map[year].bC++; }
-    if (!isNaN(r[3])) { map[year].eS += +r[3]; map[year].eC++; }
+    if (isValidNumber(r[2])) { map[year].bS += +r[2]; map[year].bC++; }
+    if (isValidNumber(r[3])) { map[year].eS += +r[3]; map[year].eC++; }
   });
 
   const labels=[], boyData=[], eoyData=[];
@@ -773,23 +779,23 @@ function getFilteredGradeData(grade, viewType) {
     }
 
     // Math
-    if (!isNaN(row[COL_BOY_MATH_PCT])) {
+    if (isValidNumber(row[COL_BOY_MATH_PCT])) {
       yearMap[yr].mathBoyS += Number(row[COL_BOY_MATH_PCT]);
       yearMap[yr].mathBoyC++;
     }
 
-    if (!isNaN(row[COL_EOY_MATH_PCT])) {
+    if (isValidNumber(row[COL_EOY_MATH_PCT])) {
       yearMap[yr].mathEoyS += Number(row[COL_EOY_MATH_PCT]);
       yearMap[yr].mathEoyC++;
     }
 
     // Reading
-    if (!isNaN(row[COL_BOY_READ_PCT])) {
+    if (isValidNumber(row[COL_BOY_READ_PCT])) {
       yearMap[yr].readBoyS += Number(row[COL_BOY_READ_PCT]);
       yearMap[yr].readBoyC++;
     }
 
-    if (!isNaN(row[COL_EOY_READ_PCT])) {
+    if (isValidNumber(row[COL_EOY_READ_PCT])) {
       yearMap[yr].readEoyS += Number(row[COL_EOY_READ_PCT]);
       yearMap[yr].readEoyC++;
     }
